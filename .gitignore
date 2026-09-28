@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+venv/
+env/
+.env
+*.key
+*.pem
+*.secret
+*.sqlite
+*.db
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+
+# Runtime state / credentials
+server/data/api_keys.json
+server/data/predict_logs/
+server/data/devices.json

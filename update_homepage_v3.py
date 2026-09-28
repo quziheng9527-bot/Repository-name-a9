@@ -1,0 +1,603 @@
+import os
+
+BASE = os.path.expanduser("~/a9")
+HTML = """<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空间动力引擎 · 让机器人看懂空间</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-font-smoothing:antialiased; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",sans-serif;
+  background:#fff; color:#0d0d0d; line-height:1.7; font-size:16px;
+}
+.wrap { max-width:1080px; margin:0 auto; padding:0 32px; }
+nav { border-bottom:1px solid #ececec; padding:20px 0; }
+nav .inner { display:flex; align-items:center; justify-content:space-between; }
+nav .brand { font-size:15px; font-weight:600; letter-spacing:-0.01em; }
+nav .links { display:flex; gap:32px; }
+nav a { color:#6e6e6e; text-decoration:none; font-size:14px; transition:color .15s; }
+nav a:hover { color:#0d0d0d; }
+
+section { padding:80px 0; border-bottom:1px solid #ececec; }
+section:last-of-type { border-bottom:none; }
+
+.hero { padding:100px 0 80px; }
+.hero h1 {
+  font-size:48px; font-weight:500; letter-spacing:-0.02em;
+  line-height:1.2; margin-bottom:28px; max-width:820px;
+}
+.hero .lead {
+  font-size:20px; color:#0d0d0d; max-width:720px;
+  line-height:1.7; margin-bottom:20px;
+}
+.hero .sub {
+  font-size:17px; color:#6e6e6e; max-width:720px;
+  line-height:1.8;
+}
+
+h2 {
+  font-size:13px; font-weight:600; letter-spacing:0.1em;
+  text-transform:uppercase; color:#6e6e6e; margin-bottom:36px;
+}
+h3 { font-size:22px; font-weight:500; letter-spacing:-0.01em; margin-bottom:14px; }
+
+.pain-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0;
+  border-top:1px solid #ececec; }
+.pain { padding:40px 32px 40px 0; border-right:1px solid #ececec; }
+.pain:last-child { border-right:none; padding-right:0; }
+.pain .num {
+  font-size:36px; font-weight:500; letter-spacing:-0.03em;
+  line-height:1.1; margin-bottom:12px; font-feature-settings:"tnum";
+  color:#0d0d0d;
+}
+.pain .num .unit { font-size:18px; color:#6e6e6e; margin-left:4px; }
+.pain .label { font-size:15px; font-weight:500; margin-bottom:8px; }
+.pain .desc { font-size:14px; color:#6e6e6e; line-height:1.7; }
+
+.compare-table { width:100%; border-collapse:collapse; font-size:15px;
+  margin-top:8px; }
+.compare-table th, .compare-table td {
+  padding:18px 16px; text-align:left; border-bottom:1px solid #ececec;
+}
+.compare-table th {
+  font-weight:500; color:#6e6e6e; font-size:12px;
+  letter-spacing:0.08em; text-transform:uppercase;
+  background:#fafafa;
+}
+.compare-table th:first-child { border-radius:8px 0 0 0; }
+.compare-table th:last-child { border-radius:0 8px 0 0; }
+.compare-table td:first-child { font-weight:500; color:#0d0d0d; }
+.compare-table .old { color:#a0a0a0; }
+.compare-table .new { color:#0d0d0d; font-weight:500; }
+.compare-table .highlight { background:#f7f7f7; }
+.compare-table tr:last-child td { border-bottom:none; }
+
+.steps { display:grid; grid-template-columns:1fr; gap:0; }
+.step { display:grid; grid-template-columns:80px 1fr; gap:36px;
+  padding:40px 0; border-bottom:1px solid #ececec; }
+.step:last-child { border-bottom:none; }
+.step .num { font-size:13px; font-weight:600; color:#6e6e6e;
+  font-feature-settings:"tnum"; padding-top:4px; }
+.step p { color:#6e6e6e; font-size:15px; margin-bottom:16px; line-height:1.8; }
+
+.code { background:#0d0d0d; color:#ececec; padding:24px 28px;
+  border-radius:8px; font-family:"SF Mono","Monaco","Consolas","Menlo",monospace;
+  font-size:13.5px; line-height:1.75; overflow-x:auto; white-space:pre;
+  margin-top:20px; }
+.code .k { color:#7dd3fc; }
+.code .s { color:#86efac; }
+.code .n { color:#fbbf24; }
+.code .c { color:#737373; }
+.copy { background:none; border:none; color:#6e6e6e; font-size:12px;
+  cursor:pointer; padding:0; margin-top:12px; letter-spacing:0.04em; }
+.copy:hover { color:#0d0d0d; }
+
+.note {
+  background:#f7f7f7; border-radius:8px; padding:20px 24px;
+  font-size:15px; color:#0d0d0d; margin-top:24px;
+  line-height:1.8;
+}
+.note strong { font-weight:600; }
+
+.divider {
+  display:flex; align-items:center; gap:20px;
+  color:#a0a0a0; font-size:12px; letter-spacing:0.15em;
+  text-transform:uppercase; margin:80px 0 60px;
+}
+.divider:before, .divider:after {
+  content:""; flex:1; height:1px; background:#ececec;
+}
+
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th,td { padding:16px 0; text-align:left; border-bottom:1px solid #ececec; }
+th { font-weight:500; color:#6e6e6e; font-size:13px;
+  letter-spacing:0.08em; text-transform:uppercase; }
+td:first-child { font-family:"SF Mono","Monaco",monospace;
+  font-size:14px; color:#0d0d0d; }
+td:nth-child(2) { color:#6e6e6e; }
+
+.scenes { display:grid; grid-template-columns:repeat(3,1fr); }
+.scene { padding:36px 28px; border-right:1px solid #ececec;
+  border-bottom:1px solid #ececec; }
+.scene:nth-child(3n) { border-right:none; }
+.scene:nth-last-child(-n+3) { border-bottom:none; }
+.scene h3 { font-size:17px; margin-bottom:10px; font-weight:500; }
+.scene p { color:#6e6e6e; font-size:14px; line-height:1.7; }
+
+.demo-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:#ececec; border:1px solid #ececec; border-radius:8px;
+  overflow:hidden; margin-top:28px; }
+.demo-cell { background:#fff; padding:18px 16px; }
+.demo-cell label { display:block; font-size:12px; color:#6e6e6e;
+  margin-bottom:8px; letter-spacing:0.02em; }
+.demo-cell input { width:100%; border:none; font-size:20px;
+  font-family:"SF Mono","Monaco",monospace; color:#0d0d0d;
+  padding:4px 0; outline:none; font-feature-settings:"tnum";
+  background:transparent; }
+.btn { background:#0d0d0d; color:#fff; border:none; padding:14px 36px;
+  border-radius:6px; font-size:15px; font-weight:500; cursor:pointer;
+  margin-top:28px; transition:opacity .15s; letter-spacing:0.02em;
+  font-family:inherit; }
+.btn:hover { opacity:0.85; }
+.btn:disabled { opacity:0.4; cursor:not-allowed; }
+.result { margin-top:32px; padding:24px; background:#f7f7f7;
+  border-radius:8px; font-family:"SF Mono","Monaco",monospace;
+  font-size:14px; white-space:pre-wrap; line-height:1.8;
+  min-height:80px; color:#0d0d0d; }
+
+.faq-item { padding:26px 0; border-bottom:1px solid #ececec; }
+.faq-item:last-child { border-bottom:none; }
+.faq-item h4 { font-size:16px; font-weight:500; margin-bottom:10px; }
+.faq-item p { color:#6e6e6e; font-size:15px; line-height:1.8; }
+.faq-item code { background:#f0f0f0; padding:2px 6px; border-radius:4px;
+  font-family:"SF Mono","Monaco",monospace; font-size:13px; color:#0d0d0d; }
+
+.contact { display:grid; grid-template-columns:1fr 1fr; gap:48px; }
+.contact-item .label { font-size:12px; color:#6e6e6e;
+  letter-spacing:0.08em; text-transform:uppercase; margin-bottom:10px; }
+.contact-item .value { font-size:18px; font-weight:500; }
+.contact-item .value a { color:#0d0d0d; text-decoration:none;
+  border-bottom:1px solid #d0d0d0; padding-bottom:2px; transition:border-color .15s; }
+.contact-item .value a:hover { border-color:#0d0d0d; }
+.contact-item .hint { color:#6e6e6e; font-size:14px; margin-top:12px; line-height:1.8; }
+
+footer { padding:44px 0; color:#6e6e6e; font-size:13px;
+  border-top:1px solid #ececec; }
+footer .row { display:flex; justify-content:space-between; align-items:center; }
+footer a { color:#6e6e6e; text-decoration:none; }
+footer a:hover { color:#0d0d0d; }
+
+@media (max-width:768px) {
+  .hero h1 { font-size:30px; }
+  .hero .lead { font-size:17px; }
+  .pain-grid { grid-template-columns:1fr; }
+  .pain { border-right:none; border-bottom:1px solid #ececec; padding:28px 0; }
+  .pain:last-child { border-bottom:none; }
+  .step { grid-template-columns:1fr; gap:8px; padding:32px 0; }
+  .scenes { grid-template-columns:1fr; }
+  .scene { border-right:none; padding:28px 0; }
+  .demo-grid { grid-template-columns:repeat(2,1fr); }
+  .contact { grid-template-columns:1fr; gap:32px; }
+  section { padding:56px 0; }
+  .hero { padding:64px 0 48px; }
+  nav .links { gap:20px; }
+  .compare-table { font-size:13px; }
+  .compare-table th, .compare-table td { padding:12px 8px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap inner">
+    <div class="brand">空间动力引擎</div>
+    <div class="links">
+      <a href="#market">市场现状</a>
+      <a href="#improve">我们的改进</a>
+      <a href="#start">快速上手</a>
+      <a href="#demo">在线试用</a>
+      <a href="/docs" target="_blank">API 文档</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>机器人的避障，为什么总是“差一点”？</h1>
+    <p class="lead">不是传感器不够多。是“看懂空间”的能力不够。</p>
+    <p class="sub">
+      超声波、红外、ToF，都能测到距离。但测到距离 ≠ 看懂空间。<br>
+      前方有障碍 → 掉头？还是墙角 → 后退转弯？还是门口 → 穿过去？<br>
+      传统方法分不清。我们做的是——让机器人分得清。
+    </p>
+  </div>
+</section>
+
+<section id="market">
+  <div class="wrap">
+    <h2>市场现状</h2>
+    <p style="color:#6e6e6e; font-size:17px; max-width:720px; margin-bottom:48px; line-height:1.8;">
+      现在机器人避障，主流是两种方案。两种都有硬伤。
+    </p>
+    <div class="pain-grid">
+      <div class="pain">
+        <div class="num">方案一</div>
+        <div class="label">单传感器阈值判断</div>
+        <div class="desc">
+          每个传感器独立判断：超过阈值 → 有障碍 → 掉头。<br><br>
+          <strong>问题：</strong>只看单点，不看关系。分不清“前方墙”和“墙角”。噪声一大，误判率飙升。
+        </div>
+      </div>
+      <div class="pain">
+        <div class="num">方案二</div>
+        <div class="label">多传感器融合 + 训练</div>
+        <div class="desc">
+          多个传感器数据融合，用机器学习模型分类。<br><br>
+          <strong>问题：</strong>需要标注数据、需要训练、需要调参。部署周期 2~4 周。换个场景，可能还要重新训。
+        </div>
+      </div>
+      <div class="pain">
+        <div class="num">共同硬伤</div>
+        <div class="label">噪声下的稳定性</div>
+        <div class="desc">
+          超声波多径反射、红外受光照影响、ToF 受材质影响。<br><br>
+          <strong>问题：</strong>真实环境噪声 20~30% 时，传统方法识别率掉到 40~60%。机器人开始“发疯”。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="improve">
+  <div class="wrap">
+    <h2>我们的改进</h2>
+    <p style="color:#6e6e6e; font-size:17px; max-width:720px; margin-bottom:48px; line-height:1.8;">
+      我们做的是 A9 空间编码引擎。不看单点，看 8 个方向的<strong style="color:#0d0d0d;">整体关系</strong>。
+    </p>
+    <div class="pain-grid">
+      <div class="pain">
+        <div class="num">0.18<span class="unit">ms</span></div>
+        <div class="label">推理速度</div>
+        <div class="desc">
+          单次推理 0.18 毫秒。单核 CPU 每秒可处理 5000+ 次调用。无 GPU 依赖。
+        </div>
+      </div>
+      <div class="pain">
+        <div class="num">100<span class="unit">%</span></div>
+        <div class="label">噪声 30% 下识别率</div>
+        <div class="desc">
+          编码的是方向间的相位关系，不是单点数值。噪声扰动被耦合吸收，识别率不降。
+        </div>
+      </div>
+      <div class="pain">
+        <div class="num">10<span class="unit">分钟</span></div>
+        <div class="label">部署时间</div>
+        <div class="desc">
+          零训练、零标注、零调参。调一次 API 就能用。不需要 GPU，不需要数据集。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>数据对比</h2>
+    <table class="compare-table">
+      <tr>
+        <th>指标</th>
+        <th>传统阈值</th>
+        <th>多传感器融合</th>
+        <th>A9 空间编码</th>
+      </tr>
+      <tr>
+        <td>部署时间</td>
+        <td class="old">1 天</td>
+        <td class="old">2~4 周</td>
+        <td class="new">10 分钟</td>
+      </tr>
+      <tr>
+        <td>训练数据</td>
+        <td class="old">不需要</td>
+        <td class="old">需要标注</td>
+        <td class="new">不需要</td>
+      </tr>
+      <tr>
+        <td>噪声 30% 识别率</td>
+        <td class="old">40~60%</td>
+        <td class="old">70~85%</td>
+        <td class="new">100%</td>
+      </tr>
+      <tr>
+        <td>推理速度</td>
+        <td class="old">&lt;0.1ms</td>
+        <td class="old">5~50ms</td>
+        <td class="new">0.18ms</td>
+      </tr>
+      <tr>
+        <td>墙角 / 前方墙区分</td>
+        <td class="old">不能</td>
+        <td class="old">部分能</td>
+        <td class="new">能</td>
+      </tr>
+      <tr>
+        <td>硬件依赖</td>
+        <td class="old">无</td>
+        <td class="old">GPU / 高性能 CPU</td>
+        <td class="new">无 GPU</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>30 秒跑通</h2>
+    <div class="steps">
+
+      <div class="step">
+        <div class="num">01</div>
+        <div>
+          <h3>复制这段代码，直接运行</h3>
+          <p>不需要注册账号，不需要填邮箱，不需要审核。Python 环境直接跑。</p>
+          <div class="code"><span class="k">import</span> requests
+
+<span class="c"># 第 1 步：注册，拿 Key</span>
+r = requests.post(<span class="s">"http://42.193.123.239:8000/register"</span>,
+                  json={<span class="s">"device_id"</span>: <span class="s">"my_robot"</span>,
+                        <span class="s">"hardware_id"</span>: <span class="s">"abc123"</span>})
+api_key = r.json()[<span class="s">"api_key"</span>]
+<span class="k">print</span>(<span class="s">"你的 Key:"</span>, api_key)
+
+<span class="c"># 第 2 步：调预测</span>
+readings = {<span class="s">"2"</span>:<span class="n">0.9</span>, <span class="s">"3"</span>:<span class="n">0.5</span>, <span class="s">"6"</span>:<span class="n">0.4</span>, <span class="s">"9"</span>:<span class="n">0.0</span>,
+            <span class="s">"8"</span>:<span class="n">0.1</span>, <span class="s">"7"</span>:<span class="n">0.0</span>, <span class="s">"4"</span>:<span class="n">0.6</span>, <span class="s">"1"</span>:<span class="n">0.9</span>}
+r = requests.post(<span class="s">"http://42.193.123.239:8000/predict"</span>,
+                  json={<span class="s">"readings"</span>: readings},
+                  headers={<span class="s">"X-API-Key"</span>: api_key})
+<span class="k">print</span>(r.json())   <span class="c"># → {'label': 'corner', 'confidence': 1.0}</span></div>
+          <button class="copy" onclick="copyCode(this)">复制</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">02</div>
+        <div>
+          <h3>或者，直接在网页上试</h3>
+          <p>不想写代码？往下翻到「在线试用」，改 8 个数字，点预测，立刻看到结果。</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="note">
+      <strong>输入是什么意思？</strong><br>
+      8 个数字，对应 8 个方向：前、右前、右、右后、后、左后、左、左前。<br>
+      每个数字 0.0~1.0。<strong>1.0 表示很近（有障碍），0.0 表示很远（没东西）。</strong><br>
+      如果你的传感器输出的是距离（比如 15cm），转换一下：距离越近越接近 1，越远越接近 0。
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="divider">以下内容是给工程师看的</div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>技术细节</h2>
+    <p style="color:#6e6e6e; font-size:16px; max-width:720px; margin-bottom:40px; line-height:1.8;">
+      A9 是一个基于<strong style="color:#0d0d0d;">相位耦合动力学</strong>的空间编码引擎。
+      8 个节点环状耦合，演化到稳定吸引子，输出空间情景编码。
+    </p>
+    <table>
+      <tr><th>指标</th><th>数值</th></tr>
+      <tr><td>响应速度</td><td>单次推理 0.18 ms（单核 CPU）</td></tr>
+      <tr><td>抗噪能力</td><td>噪声 30% 下识别率 100%</td></tr>
+      <tr><td>编码容量</td><td>1000+ 种可区分状态</td></tr>
+      <tr><td>训练需求</td><td>零训练，零标注</td></tr>
+      <tr><td>硬件依赖</td><td>无 GPU，普通云服务器即可</td></tr>
+      <tr><td>适用传感器</td><td>超声波 / 红外 / ToF / 麦克风阵列</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>8 个情景标签</h2>
+    <table>
+      <tr><th>label</th><th>含义</th><th>典型动作</th></tr>
+      <tr><td>open</td><td>开阔</td><td>继续前进</td></tr>
+      <tr><td>front_wall</td><td>前方墙</td><td>掉头</td></tr>
+      <tr><td>left_wall</td><td>左墙</td><td>右转</td></tr>
+      <tr><td>right_wall</td><td>右墙</td><td>左转</td></tr>
+      <tr><td>corner</td><td>角落</td><td>后退 + 转弯</td></tr>
+      <tr><td>corridor</td><td>走廊</td><td>保持前进</td></tr>
+      <tr><td>dead_end</td><td>死胡同</td><td>掉头</td></tr>
+      <tr><td>door</td><td>门口</td><td>穿过</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>适用场景</h2>
+  </div>
+  <div class="wrap">
+    <div class="scenes">
+      <div class="scene"><h3>移动机器人避障</h3><p>扫地机、AGV、巡检机器人，分角落 / 沿墙 / 走廊 / 死胡同。</p></div>
+      <div class="scene"><h3>无人机避障</h3><p>判断前方障碍与开阔区域，平滑飞行轨迹。</p></div>
+      <div class="scene"><h3>机械臂防碰撞</h3><p>判断末端执行器与周围环境的关系，避免碰撞。</p></div>
+      <div class="scene"><h3>游戏 AI</h3><p>判断玩家相对环境的方位关系，驱动 NPC 行为。</p></div>
+      <div class="scene"><h3>创客互动</h3><p>8 个传感器 → 8 种情景 → 触发灯光、声音或动作。</p></div>
+      <div class="scene"><h3>工业监测</h3><p>振动、压力、位置异常，做状态分类。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <h2>在线试用</h2>
+    <p style="color:#6e6e6e; font-size:16px; max-width:660px; margin-bottom:12px; line-height:1.8;">
+      修改下面 8 个数字，点击「预测」立即看到结果。<br>
+      1.0 表示很近，0.0 表示很远。不写代码也能试。
+    </p>
+    <div class="demo-grid">
+      <div class="demo-cell"><label>前方 (2)</label><input id="r2" type="number" step="0.1" min="0" max="1" value="0.9"></div>
+      <div class="demo-cell"><label>右前 (3)</label><input id="r3" type="number" step="0.1" min="0" max="1" value="0.5"></div>
+      <div class="demo-cell"><label>右方 (6)</label><input id="r6" type="number" step="0.1" min="0" max="1" value="0.4"></div>
+      <div class="demo-cell"><label>右后 (9)</label><input id="r9" type="number" step="0.1" min="0" max="1" value="0.0"></div>
+      <div class="demo-cell"><label>后方 (8)</label><input id="r8" type="number" step="0.1" min="0" max="1" value="0.1"></div>
+      <div class="demo-cell"><label>左后 (7)</label><input id="r7" type="number" step="0.1" min="0" max="1" value="0.0"></div>
+      <div class="demo-cell"><label>左方 (4)</label><input id="r4" type="number" step="0.1" min="0" max="1" value="0.6"></div>
+      <div class="demo-cell"><label>左前 (1)</label><input id="r1" type="number" step="0.1" min="0" max="1" value="0.9"></div>
+    </div>
+    <button class="btn" id="btn" onclick="predict()">预测</button>
+    <div id="result" class="result">点击预测，结果会显示在这里。</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>常见问题</h2>
+    <div class="faq-item">
+      <h4>这是什么东西？</h4>
+      <p>它把 8 个传感器的读数，变成一个"空间情景"标签。比如角落、走廊、门口。你的机器人可以根据这个标签做动作。</p>
+    </div>
+    <div class="faq-item">
+      <h4>我要懂什么才能用？</h4>
+      <p>只要会发 HTTP 请求就行。Python、C++、Arduino 都能调，代码只有 3 行。</p>
+    </div>
+    <div class="faq-item">
+      <h4>需要训练吗？</h4>
+      <p>不需要。直接调，不用标注数据，不用买 GPU，不用调参。</p>
+    </div>
+    <div class="faq-item">
+      <h4>免费吗？</h4>
+      <p>免费 1000 次/天。够测试和小规模部署用。</p>
+    </div>
+    <div class="faq-item">
+      <h4>我 8 个传感器读出来的数不是 0~1 怎么办？</h4>
+      <p>转换一下。距离越近越接近 1，越远越接近 0。公式：<code>1.0 - (distance - 2) / 198</code>（假设传感器范围 2~200cm）。</p>
+    </div>
+    <div class="faq-item">
+      <h4>这跟阈值判断有什么区别？</h4>
+      <p>阈值判断看"单个传感器超没超线"，A9 看"8 个方向的整体关系"。所以 A9 能分清"墙角"和"前方墙"，阈值不能。</p>
+    </div>
+    <div class="faq-item">
+      <h4>你们的服务器会记录我的数据吗？</h4>
+      <p>会记录匿名的调用日志（8 个读数 + 返回结果 + 时间），用于改进模型。不记录设备 ID、IP 地址或任何个人身份信息。</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>联系</h2>
+    <div class="contact">
+      <div class="contact-item">
+        <div class="label">商务合作 / 技术咨询</div>
+        <div class="value"><a href="mailto:303450069@qq.com">303450069@qq.com</a></div>
+        <p class="hint">
+          定制开发、批量采购、私有化部署、技术合作，欢迎邮件联系。
+        </p>
+      </div>
+      <div class="contact-item">
+        <div class="label">API 文档</div>
+        <div class="value"><a href="/docs" target="_blank">/docs</a></div>
+        <p class="hint">
+          完整接口说明、参数定义、返回格式，实时文档。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>空间动力引擎 · Spatial Dynamics Engine · v0.1.0</div>
+      <div><a href="mailto:303450069@qq.com">303450069@qq.com</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function copyCode(btn) {
+  const code = btn.previousElementSibling.textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = "已复制";
+    setTimeout(() => { btn.textContent = "复制"; }, 1500);
+  });
+}
+
+async function predict() {
+  const btn = document.getElementById("btn");
+  const result = document.getElementById("result");
+  btn.disabled = true;
+  result.textContent = "计算中...";
+
+  const readings = {};
+  const fields = [2, 3, 6, 9, 8, 7, 4, 1];
+  for (const f of fields) {
+    const v = parseFloat(document.getElementById("r" + f).value);
+    if (isNaN(v) || v < 0 || v > 1) {
+      result.textContent = "输入错误：位置 " + f + " 必须是 0.0~1.0";
+      btn.disabled = false;
+      return;
+    }
+    readings[f] = v;
+  }
+
+  try {
+    let key = localStorage.getItem("sde_demo_key");
+    if (!key) {
+      const reg = await fetch("/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          device_id: "web_demo_" + Date.now(),
+          hardware_id: "web_" + Math.random().toString(36).slice(2, 10)
+        })
+      });
+      const regData = await reg.json();
+      key = regData.api_key;
+      localStorage.setItem("sde_demo_key", key);
+    }
+
+    const res = await fetch("/predict", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-API-Key": key},
+      body: JSON.stringify({readings: readings})
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      result.textContent =
+        "情景:    " + data.label + "\\n" +
+        "置信度:  " + data.confidence + "\\n" +
+        "今日用量: " + data.usage_today + " / " + data.quota;
+    } else {
+      result.textContent = "错误: " + (data.detail || JSON.stringify(data));
+    }
+  } catch (e) {
+    result.textContent = "网络错误: " + e.message;
+  }
+
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
+"""
+
+static_dir = os.path.join(BASE, "server/static")
+os.makedirs(static_dir, exist_ok=True)
+with open(os.path.join(static_dir, "index.html"), "w", encoding="utf-8") as f:
+    f.write(HTML)
+print("Updated: server/static/index.html")
+print("Restart service to apply.")

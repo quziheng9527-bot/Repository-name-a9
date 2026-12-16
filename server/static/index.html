@@ -697,21 +697,24 @@ footer a:hover { color:var(--text); }
         将 8 个方向的归一化读数按固定顺序组成数组，再把 BASE_URL 改成你实际运行的服务地址。
       </p>
 
-      <div class="code" style="font-size:16px; line-height:2.1; padding:36px 44px;"><span class="c"># 服务地址：本地运行时可用此地址，远程部署请替换</span>
+      <div class="code" style="font-size:16px; line-height:2.1; padding:36px 44px;"><span class="c"># 依赖：python -m pip install requests</span>
+import requests
+
+<span class="c"># 服务地址：本地运行时可用此地址，远程部署请替换</span>
 BASE_URL = "http://127.0.0.1:8000"
 
-<span class="c"># 8 个方向的归一化读数，顺序见下方说明</span>
-readings = [前, 右前, 右, 右后, 后, 左后, 左, 左前]
+<span class="c"># 示例读数：8 个方向，范围 0.0–1.0；实际接入时替换为传感器读数</span>
+readings = [0.9, 0.5, 0.4, 0.0, 0.1, 0.0, 0.6, 0.9]
 
 <span class="c"># 请求 A9 场景分类接口</span>
-r = requests.post(f"{BASE_URL}/demo",
-                  json={<span class="s">"readings"</span>: readings}, timeout=<span class="n">10</span>)
-r.raise_for_status()
-label = r.json()[<span class="s">"label"</span>]
-print(label)  <span class="c"># 例如 open、corridor 或 corner</span>
+response = requests.post(f"{BASE_URL}/demo",
+                         json={<span class="s">"readings"</span>: readings}, timeout=<span class="n">10</span>)
+response.raise_for_status()
+result = response.json()
+print(result[<span class="s">"label"</span>], result[<span class="s">"confidence"</span>])
 
-<span class="c"># A9 返回场景标签，不会直接控制机器人或执行动作。</span>
-<span class="c"># 请由你自己的控制系统结合安全策略决定后续行为。</span></div>
+<span class="c"># A9 只返回场景标签和分类置信度，不会直接控制机器人或执行动作。</span>
+<span class="c"># 请由你自己的控制系统结合独立安全策略决定后续行为。</span></div>
       <button class="copy" onclick="copyCode(this)">复制</button>
 
       <div class="note" style="font-size:17px; line-height:1.95; padding:32px 40px; margin-top:32px;">

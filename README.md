@@ -9,6 +9,7 @@
 ## 先看这里
 
 - [3 分钟快速开始](docs/QUICKSTART.md)
+- [下载、安装、本地运行与更新](docs/INSTALL_UPDATE.md)
 - [当前公开能力与限制](docs/CAPABILITY_STATUS.md)
 - [文档与能力同步规则](docs/RELEASE_SYNC.md)
 - [更新记录](CHANGELOG.md)
@@ -62,7 +63,7 @@ python -m pip install fastapi "uvicorn[standard]" pydantic numpy numba requests 
 python -m uvicorn server.app:app --host 127.0.0.1 --port 8000
 ```
 
-然后访问 `http://127.0.0.1:8000/`。命令是依据当前源码入口整理的本地启动说明；本次文档提交没有执行安装或启动测试。
+然后访问 `http://127.0.0.1:8000/`。下载源码、虚拟环境安装、更新、回滚和当前 Release 分发状态见[本地安装与更新指南](docs/INSTALL_UPDATE.md)。命令是依据当前源码入口整理的本地启动说明；本次文档提交没有执行安装或启动测试。
 
 ## 文档更新承诺
 

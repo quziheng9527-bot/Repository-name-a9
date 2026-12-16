@@ -698,7 +698,7 @@ footer a:hover { color:var(--text); }
       </p>
 
       <div class="code" style="font-size:16px; line-height:2.1; padding:36px 44px;"><span class="c"># 主循环里，读 8 个传感器</span>
-readings = [左前, 前, 右前, 右, 右后, 后, 左后, 左]
+readings = [前, 右前, 右, 右后, 后, 左后, 左, 左前]
 
 <span class="c"># 发给 A9，拿回一个标签</span>
 r = requests.post(<span class="s">"http://42.193.123.239:8000/demo"</span>,
@@ -716,7 +716,7 @@ label = r.json()[<span class="s">"label"</span>]
       <div class="note" style="font-size:17px; line-height:1.95; padding:32px 40px; margin-top:32px;">
         <strong style="font-size:18px;">顺序不能反</strong>
         这 8 个数在 A9 里按固定顺序对应 8 个方向：<br>
-        <span style="font-family:var(--mono); color:var(--text);">左前、前、右前、右、右后、后、左后、左</span><br><br>
+        <span style="font-family:var(--mono); color:var(--text);">前、右前、右、右后、后、左后、左、左前</span><br><br>
         跟你的传感器摆放顺序对齐。摆错了，识别就错了。
       </div>
     </div>

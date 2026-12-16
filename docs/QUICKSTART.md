@@ -2,7 +2,7 @@
 
 **适用范围：** 当前仓库中的 `server/app.py` 场景识别服务。  
 **文档核对日期：** 2026-12-16。  
-**提醒：** 本文示例中的 `BASE_URL` 需要替换成你自己的部署地址；不要依赖旧网页里曾出现的固定 IP。文档核对不代表线上服务当前可用。
+**提醒：** 本文示例中的 `BASE_URL` 需要替换成你自己的部署地址；不要依赖旧网页里曾出现的固定 IP。文档核对不代表线上服务当前可用。源码获取、首次本地安装、从 Git/ZIP 更新与回滚见[本地安装与更新指南](INSTALL_UPDATE.md)。
 
 ## 1. 输入格式
 
@@ -178,7 +178,7 @@ CSV 评估结果只反映上传数据集上的表现。请保留独立测试集�
 
 ## 8. 本地启动（源码运行）
 
-从仓库根目录执行：
+先按[本地安装与更新指南](INSTALL_UPDATE.md)克隆仓库或下载 ZIP，并从解压/克隆后的仓库根目录执行：
 
 ```bash
 python -m pip install fastapi "uvicorn[standard]" pydantic numpy numba requests cryptography python-multipart
